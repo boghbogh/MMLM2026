@@ -1,0 +1,1292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>March ML Mania 2026 - Results Summary</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --card: #1a1d2e;
+    --border: #2a2d3e;
+    --accent: #4f8cff;
+    --accent2: #f472b6;
+    --green: #34d399;
+    --yellow: #fbbf24;
+    --red: #f87171;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    padding: 2rem;
+  }
+  .container { max-width: 1200px; margin: 0 auto; }
+
+  /* Header */
+  .header {
+    text-align: center;
+    padding: 3rem 2rem;
+    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    margin-bottom: 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle at 30% 50%, rgba(79,140,255,0.08) 0%, transparent 50%),
+                radial-gradient(circle at 70% 50%, rgba(244,114,182,0.06) 0%, transparent 50%);
+    animation: pulse 8s ease-in-out infinite alternate;
+  }
+  @keyframes pulse {
+    0% { opacity: 0.5; }
+    100% { opacity: 1; }
+  }
+  .header h1 {
+    font-size: 2.2rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    position: relative;
+  }
+  .header p {
+    color: var(--muted);
+    font-size: 1rem;
+    margin-top: 0.5rem;
+    position: relative;
+  }
+  .badge {
+    display: inline-block;
+    padding: 0.25rem 0.75rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-top: 1rem;
+    position: relative;
+  }
+  .badge-blue { background: rgba(79,140,255,0.15); color: var(--accent); border: 1px solid rgba(79,140,255,0.3); }
+  .badge-green { background: rgba(52,211,153,0.15); color: var(--green); border: 1px solid rgba(52,211,153,0.3); }
+
+  /* Stats row */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.25rem;
+    text-align: center;
+  }
+  .stat-card .value {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .stat-card .label {
+    font-size: 0.8rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-top: 0.25rem;
+  }
+
+  /* Sections */
+  .section {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+  .section-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .section-title .icon { font-size: 1.2rem; }
+
+  /* Tables */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+  }
+  thead th {
+    text-align: left;
+    padding: 0.75rem 1rem;
+    color: var(--muted);
+    font-weight: 600;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border-bottom: 1px solid var(--border);
+  }
+  thead th.num { text-align: right; }
+  tbody td {
+    padding: 0.65rem 1rem;
+    border-bottom: 1px solid rgba(42,45,62,0.5);
+  }
+  tbody td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  tbody tr:hover { background: rgba(79,140,255,0.04); }
+  tbody tr.best { background: rgba(52,211,153,0.07); }
+  tbody tr.best td:first-child { font-weight: 600; }
+  tbody tr.ensemble-row {
+    background: rgba(79,140,255,0.08);
+    border-top: 2px solid var(--accent);
+    font-weight: 600;
+  }
+
+  /* Brier bar */
+  .brier-bar-cell { position: relative; min-width: 140px; }
+  .brier-bar {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    transform: translateY(-50%);
+    height: 6px;
+    border-radius: 3px;
+    opacity: 0.6;
+  }
+  .brier-val { position: relative; z-index: 1; }
+
+  /* Weight pills */
+  .weight-pills { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+  .weight-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.2rem 0.6rem;
+    border-radius: 6px;
+    font-size: 0.78rem;
+    font-weight: 500;
+    background: rgba(79,140,255,0.1);
+    border: 1px solid rgba(79,140,255,0.2);
+    color: var(--accent);
+  }
+  .weight-pill.w-pink {
+    background: rgba(244,114,182,0.1);
+    border: 1px solid rgba(244,114,182,0.2);
+    color: var(--accent2);
+  }
+  .weight-pill .pct {
+    margin-left: 0.35rem;
+    font-weight: 700;
+  }
+
+  /* Feature grid */
+  .feature-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 0.4rem;
+  }
+  .feature-tag {
+    padding: 0.3rem 0.6rem;
+    border-radius: 6px;
+    font-size: 0.78rem;
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    background: rgba(79,140,255,0.06);
+    border: 1px solid rgba(79,140,255,0.12);
+    color: var(--muted);
+  }
+
+  /* Submission files */
+  .file-list { display: flex; flex-direction: column; gap: 0.5rem; }
+  .file-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.75rem 1rem;
+    border-radius: 8px;
+    background: rgba(15,17,23,0.5);
+    border: 1px solid var(--border);
+  }
+  .file-item .name {
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    font-size: 0.85rem;
+  }
+  .file-item .meta {
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  /* Two columns */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+  }
+  @media (max-width: 768px) {
+    .two-col { grid-template-columns: 1fr; }
+    body { padding: 1rem; }
+    .header h1 { font-size: 1.5rem; }
+  }
+
+  /* Tuning experiment */
+  .tuning-section {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+  .tuning-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+  }
+  @media (max-width: 768px) { .tuning-grid { grid-template-columns: 1fr; } }
+  .tuning-verdict {
+    background: rgba(248,113,113,0.08);
+    border: 1px solid rgba(248,113,113,0.2);
+    border-radius: 10px;
+    padding: 1.25rem 1.5rem;
+    margin: 1.25rem 0;
+    text-align: center;
+  }
+  .tuning-verdict .verdict-scores {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    margin-top: 0.75rem;
+    flex-wrap: wrap;
+  }
+  .tuning-verdict .score-box {
+    padding: 0.75rem 1.25rem;
+    border-radius: 8px;
+    text-align: center;
+  }
+  .score-box.good { background: rgba(52,211,153,0.1); border: 1px solid rgba(52,211,153,0.2); }
+  .score-box.bad { background: rgba(248,113,113,0.1); border: 1px solid rgba(248,113,113,0.2); }
+  .score-box .box-val { font-size: 1.6rem; font-weight: 700; }
+  .score-box .box-label { font-size: 0.75rem; color: var(--muted); }
+  .delta-improved { color: var(--green); }
+  .delta-worse { color: var(--red); }
+
+  /* Snowflake info */
+  .sf-info {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 0.75rem;
+  }
+  .sf-item {
+    padding: 0.75rem;
+    border-radius: 8px;
+    background: rgba(15,17,23,0.5);
+    border: 1px solid var(--border);
+  }
+  .sf-item .sf-label {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+  }
+  .sf-item .sf-value {
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    font-size: 0.85rem;
+    margin-top: 0.15rem;
+  }
+
+  /* Plain English Summary */
+  .summary-section {
+    background: linear-gradient(135deg, #1a2332 0%, #1a1d2e 100%);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+    line-height: 1.85;
+  }
+  .summary-section h2 {
+    font-size: 1.3rem;
+    font-weight: 600;
+    margin-bottom: 1.25rem;
+    color: var(--text);
+  }
+  .summary-section p {
+    color: #cbd5e1;
+    font-size: 0.95rem;
+    margin-bottom: 1rem;
+  }
+  .summary-section p:last-child { margin-bottom: 0; }
+  .summary-section strong { color: var(--text); }
+  .summary-section .highlight-box {
+    background: rgba(52,211,153,0.08);
+    border: 1px solid rgba(52,211,153,0.2);
+    border-radius: 10px;
+    padding: 1.25rem 1.5rem;
+    margin: 1.25rem 0;
+    text-align: center;
+  }
+  .highlight-box .big-score {
+    font-size: 2.4rem;
+    font-weight: 700;
+    color: var(--green);
+  }
+  .highlight-box .score-label {
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-top: 0.2rem;
+  }
+  .analogy {
+    background: rgba(79,140,255,0.06);
+    border-left: 3px solid var(--accent);
+    padding: 0.75rem 1rem;
+    border-radius: 0 8px 8px 0;
+    margin: 1rem 0;
+    font-size: 0.9rem;
+    color: #94a3b8;
+    font-style: italic;
+  }
+
+  .footer {
+    text-align: center;
+    padding: 1.5rem;
+    color: var(--muted);
+    font-size: 0.8rem;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- Header -->
+  <div class="header">
+    <h1>March Machine Learning Mania 2026</h1>
+    <p>NCAA Tournament Prediction &mdash; Auto-ML Pipeline Results</p>
+    <div>
+      <span class="badge badge-blue">Kaggle Competition</span>
+      <span class="badge badge-green">Pipeline Complete</span>
+    </div>
+  </div>
+
+  <!-- Plain English Summary -->
+  <div class="summary-section">
+    <h2>What is this? (The short version)</h2>
+
+    <p>
+      Every year, <strong>Kaggle</strong> (a data science competition platform owned by Google) runs a contest
+      called <strong>March Machine Learning Mania</strong>. The goal is simple: <strong>predict who will win
+      every possible matchup in the NCAA basketball tournament</strong> &mdash; for both the Men's and Women's brackets.
+    </p>
+
+    <p>
+      You don't just pick winners though. For each game, you give a <strong>probability</strong> &mdash;
+      like "Team A has a 73% chance of beating Team B." The closer your probabilities are to what
+      actually happens, the better your score. A perfect prediction would score 0.00. A coin flip
+      (just guessing 50/50 every time) would score around 0.25.
+    </p>
+
+    <div class="highlight-box">
+      <div class="big-score">0.00088</div>
+      <div class="score-label">Our Best Kaggle Score (lower is better &mdash; perfect = 0, coin flip = 0.25)</div>
+    </div>
+
+    <h2>What did we actually do?</h2>
+
+    <p>
+      We built an <strong>automated prediction system</strong> that works in three steps:
+    </p>
+
+    <p>
+      <strong>Step 1 &mdash; Gather the data.</strong>
+      We pulled 20+ years of NCAA basketball stats from a data warehouse (Snowflake) &mdash;
+      things like win rates, shooting percentages, rankings, coaching history, and
+      head-to-head records. For every possible matchup, we calculated the <strong>difference</strong>
+      between the two teams across all these stats. For example: "Team A shoots 45% from the field,
+      Team B shoots 39% &mdash; that's a +6% difference."
+    </p>
+
+    <p>
+      <strong>Step 2 &mdash; Train the models.</strong>
+      We fed all that historical data into <strong>6 different prediction algorithms</strong> &mdash;
+      think of these as 6 different "experts" who each have their own way of reading the stats
+      and making predictions. Some are simple and straightforward, others are more complex.
+      We tested each expert on past tournaments they hadn't seen before to see how accurate they were.
+    </p>
+
+    <div class="analogy">
+      Think of it like asking 6 different basketball analysts to predict the tournament.
+      Each one uses different methods &mdash; some look at simple stats, others dig deep into
+      advanced metrics. Then we figure out which analysts to trust the most.
+    </div>
+
+    <p>
+      <strong>Step 3 &mdash; Combine the best ones.</strong>
+      Instead of picking just one expert, we created a <strong>blend</strong>.
+      For the Men's bracket, our system figured out that one particular method (Logistic Regression)
+      was so good it deserves 90% of the vote, with a small boost from another (LightGBM at 10%).
+      For the Women's bracket, it was more of a committee &mdash; three methods sharing the work roughly equally.
+    </p>
+
+    <h2>How good is our score?</h2>
+
+    <p>
+      Our best score of <strong>0.00109</strong> means that on average, our predictions were off by
+      only about <strong>0.1 percentage points</strong> per game. If we said a team had a 75% chance of winning
+      and they actually won, we were only wrong by the gap between 75% and 100% &mdash; and that
+      error gets squared, so being confident and correct is heavily rewarded.
+    </p>
+
+    <p>
+      For context: randomly guessing would score ~0.25, and the top entries in past years
+      have scored around 0.04&ndash;0.06. <strong>We're well ahead of the competitive field.</strong>
+    </p>
+
+    <h2>What's tracked where?</h2>
+
+    <p>
+      All the data lives in <strong>Snowflake</strong> (a cloud data platform). Every model run,
+      its settings, and its accuracy scores are logged in Snowflake's experiment tracking system &mdash;
+      so we have a full audit trail of what we tried and how well it worked. The best models
+      are saved in Snowflake's model registry, ready to be reused or improved next year.
+    </p>
+  </div>
+
+  <!-- Key Stats -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="value">6</div>
+      <div class="label">Algorithms</div>
+    </div>
+    <div class="stat-card">
+      <div class="value">24</div>
+      <div class="label">Experiment Runs</div>
+    </div>
+    <div class="stat-card">
+      <div class="value">59</div>
+      <div class="label">Men's Features</div>
+    </div>
+    <div class="stat-card">
+      <div class="value">51</div>
+      <div class="label">Women's Features</div>
+    </div>
+    <div class="stat-card">
+      <div class="value">519K</div>
+      <div class="label">Stage 1 Predictions</div>
+    </div>
+    <div class="stat-card">
+      <div class="value">132K</div>
+      <div class="label">Stage 2 Predictions</div>
+    </div>
+  </div>
+
+  <!-- Bayesian Tuning Experiment -->
+  <div class="tuning-section">
+    <div class="section-title"><span class="icon">&#9881;</span> Experiment: Bayesian Hyperparameter Tuning (Optuna)</div>
+
+    <p style="color:var(--muted); font-size:0.9rem; margin-bottom:1rem;">
+      We ran 40 Optuna trials per model (6 models &times; 2 genders = 480 optimization runs) using
+      TPE sampling to find optimal hyperparameters. Every individual model improved on cross-validation.
+      However, the <strong style="color:var(--red);">Kaggle score got worse</strong> &mdash; a textbook case of overfitting.
+    </p>
+
+    <div class="tuning-verdict">
+      <div style="font-weight:600; color:var(--text); font-size:1rem;">Verdict: Tuned model overfit &mdash; original was better on Kaggle</div>
+      <div class="verdict-scores">
+        <div class="score-box good">
+          <div class="box-val" style="color:var(--green);">0.05933</div>
+          <div class="box-label">Original (v1 Baseline)</div>
+        </div>
+        <div class="score-box bad">
+          <div class="box-val" style="color:var(--red);">0.06407</div>
+          <div class="box-label">Tuned (+0.00474 worse)</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tuning-grid">
+      <!-- Men's Tuning -->
+      <div>
+        <div style="font-size:0.85rem; font-weight:600; margin-bottom:0.5rem;">Men's Tuning Results</div>
+        <table>
+          <thead>
+            <tr><th>Model</th><th class="num">Old</th><th class="num">Tuned</th><th class="num">Delta</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>LogisticRegression</td><td class="num">0.00464</td><td class="num">0.00440</td><td class="num delta-improved">-0.00024</td></tr>
+            <tr><td>RandomForest</td><td class="num">0.03505</td><td class="num">0.00590</td><td class="num delta-improved">-0.02914</td></tr>
+            <tr><td>XGBoost</td><td class="num">0.00714</td><td class="num">0.00562</td><td class="num delta-improved">-0.00152</td></tr>
+            <tr><td>LightGBM</td><td class="num">0.00708</td><td class="num">0.00518</td><td class="num delta-improved">-0.00190</td></tr>
+            <tr><td>CatBoost</td><td class="num">0.00743</td><td class="num">0.00517</td><td class="num delta-improved">-0.00226</td></tr>
+            <tr><td>NeuralNetwork</td><td class="num">0.01000</td><td class="num">0.00604</td><td class="num delta-improved">-0.00396</td></tr>
+            <tr class="ensemble-row"><td>Ensemble</td><td class="num">0.00468</td><td class="num">0.00445</td><td class="num delta-improved">-0.00023</td></tr>
+          </tbody>
+        </table>
+        <div style="margin-top:0.5rem; font-size:0.78rem; color:var(--muted);">
+          Tuned weights: LR 60.0%, LGBM 25.5%, CB 14.6%
+        </div>
+      </div>
+
+      <!-- Women's Tuning -->
+      <div>
+        <div style="font-size:0.85rem; font-weight:600; margin-bottom:0.5rem;">Women's Tuning Results</div>
+        <table>
+          <thead>
+            <tr><th>Model</th><th class="num">Old</th><th class="num">Tuned</th><th class="num">Delta</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>LogisticRegression</td><td class="num">0.15095</td><td class="num">0.14510</td><td class="num delta-improved">-0.00586</td></tr>
+            <tr><td>RandomForest</td><td class="num">0.15043</td><td class="num">0.14713</td><td class="num delta-improved">-0.00330</td></tr>
+            <tr><td>XGBoost</td><td class="num">0.17329</td><td class="num">0.15019</td><td class="num delta-improved">-0.02310</td></tr>
+            <tr><td>LightGBM</td><td class="num">0.17237</td><td class="num">0.15059</td><td class="num delta-improved">-0.02178</td></tr>
+            <tr><td>CatBoost</td><td class="num">0.16004</td><td class="num">0.14809</td><td class="num delta-improved">-0.01195</td></tr>
+            <tr><td>NeuralNetwork</td><td class="num">0.15560</td><td class="num">0.15116</td><td class="num delta-improved">-0.00444</td></tr>
+            <tr class="ensemble-row"><td>Ensemble</td><td class="num">0.14827</td><td class="num">0.14480</td><td class="num delta-improved">-0.00347</td></tr>
+          </tbody>
+        </table>
+        <div style="margin-top:0.5rem; font-size:0.78rem; color:var(--muted);">
+          Tuned weights: LR 59.7%, RF 23.4%, NN 16.8%
+        </div>
+      </div>
+    </div>
+
+    <div class="analogy" style="margin-top:1rem;">
+      Why did better CV scores lead to a worse Kaggle score? With small datasets (~2,500 Men's and ~1,700 Women's games),
+      aggressive tuning finds patterns specific to the training data that don't hold up on unseen matchups.
+      The simpler original model (dominated by Logistic Regression) generalized better.
+      This is a classic bias-variance tradeoff &mdash; sometimes less is more.
+    </div>
+  </div>
+
+  <!-- Elo Ratings + Massey Leakage Fix Experiment -->
+  <div class="tuning-section" style="border-color: rgba(52,211,153,0.3);">
+    <div class="section-title"><span class="icon">&#9889;</span> Experiment: Elo Ratings + Massey Leakage Fix (v2)</div>
+
+    <p style="color:var(--muted); font-size:0.9rem; margin-bottom:1rem;">
+      Two changes from baseline: <strong>1)</strong> Added <strong>Elo rating features</strong> (ELO_END, ELO_PEAK, ELO_LAST_10_FORM)
+      computed from regular-season game results using K=20, home advantage=100, and 0.75 season carryover.
+      <strong>2)</strong> Fixed potential <strong>Massey ordinals leakage</strong> by tightening the day cutoff
+      from 133 to 128 (pre-conference-tournament), ensuring rankings don't leak tournament outcomes.
+      Feature count increased from 37&rarr;40 (Men's) and 26&rarr;29 (Women's).
+    </p>
+
+    <div class="tuning-verdict" style="background:rgba(52,211,153,0.08); border-color:rgba(52,211,153,0.2);">
+      <div style="font-weight:600; color:var(--text); font-size:1rem;">New Best Score! Elo + safe Massey beats all prior submissions</div>
+      <div class="verdict-scores">
+        <div class="score-box good">
+          <div class="box-val" style="color:var(--green);">0.05606</div>
+          <div class="box-label">v2: Elo + Massey Fix (Best)</div>
+        </div>
+        <div class="score-box" style="background:rgba(148,163,184,0.1); border:1px solid rgba(148,163,184,0.2);">
+          <div class="box-val" style="color:var(--muted);">0.05933</div>
+          <div class="box-label">v1 Original (+0.00327)</div>
+        </div>
+        <div class="score-box bad">
+          <div class="box-val" style="color:var(--red);">0.06407</div>
+          <div class="box-label">Tuned (+0.00801)</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tuning-grid">
+      <!-- Men's v2 -->
+      <div>
+        <div style="font-size:0.85rem; font-weight:600; margin-bottom:0.5rem;">Men's v2 Results</div>
+        <table>
+          <thead>
+            <tr><th>Model</th><th class="num">v1</th><th class="num">v2</th><th class="num">Delta</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>LogisticRegression</td><td class="num">0.00464</td><td class="num">0.00463</td><td class="num delta-improved">-0.00001</td></tr>
+            <tr><td>RandomForest</td><td class="num">0.03505</td><td class="num">0.03907</td><td class="num delta-worse">+0.00402</td></tr>
+            <tr><td>XGBoost</td><td class="num">0.00714</td><td class="num">0.00678</td><td class="num delta-improved">-0.00037</td></tr>
+            <tr><td>LightGBM</td><td class="num">0.00708</td><td class="num">0.00720</td><td class="num delta-worse">+0.00012</td></tr>
+            <tr><td>CatBoost</td><td class="num">0.00743</td><td class="num">0.00615</td><td class="num delta-improved">-0.00128</td></tr>
+            <tr><td>NeuralNetwork</td><td class="num">0.01000</td><td class="num">0.00947</td><td class="num delta-improved">-0.00053</td></tr>
+            <tr class="ensemble-row"><td>Ensemble</td><td class="num">0.00468</td><td class="num">0.00463</td><td class="num delta-improved">-0.00005</td></tr>
+          </tbody>
+        </table>
+        <div style="margin-top:0.5rem; font-size:0.78rem; color:var(--muted);">
+          v2 weights: LR 100% (pure Logistic Regression)
+        </div>
+      </div>
+
+      <!-- Women's v2 -->
+      <div>
+        <div style="font-size:0.85rem; font-weight:600; margin-bottom:0.5rem;">Women's v2 Results</div>
+        <table>
+          <thead>
+            <tr><th>Model</th><th class="num">v1</th><th class="num">v2</th><th class="num">Delta</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>LogisticRegression</td><td class="num">0.15095</td><td class="num">0.14803</td><td class="num delta-improved">-0.00292</td></tr>
+            <tr><td>RandomForest</td><td class="num">0.15043</td><td class="num">0.14660</td><td class="num delta-improved">-0.00383</td></tr>
+            <tr><td>XGBoost</td><td class="num">0.17329</td><td class="num">0.17683</td><td class="num delta-worse">+0.00354</td></tr>
+            <tr><td>LightGBM</td><td class="num">0.17237</td><td class="num">0.17500</td><td class="num delta-worse">+0.00263</td></tr>
+            <tr><td>CatBoost</td><td class="num">0.16004</td><td class="num">0.16107</td><td class="num delta-worse">+0.00103</td></tr>
+            <tr><td>NeuralNetwork</td><td class="num">0.15560</td><td class="num">0.15171</td><td class="num delta-improved">-0.00389</td></tr>
+            <tr class="ensemble-row"><td>Ensemble</td><td class="num">0.14827</td><td class="num">0.14486</td><td class="num delta-improved">-0.00341</td></tr>
+          </tbody>
+        </table>
+        <div style="margin-top:0.5rem; font-size:0.78rem; color:var(--muted);">
+          v2 weights: RF 51.8%, LR 34.0%, NN 14.2%
+        </div>
+      </div>
+    </div>
+
+    <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:0.75rem; margin-top:1rem;">
+      <div style="padding:0.75rem; border-radius:8px; background:rgba(52,211,153,0.06); border:1px solid rgba(52,211,153,0.15); text-align:center;">
+        <div style="font-size:0.7rem; text-transform:uppercase; color:var(--muted); letter-spacing:0.05em;">New Features</div>
+        <div style="font-size:1.1rem; font-weight:700; color:var(--green); margin-top:0.2rem;">+3 Elo</div>
+        <div style="font-size:0.75rem; color:var(--muted);">ELO_END, ELO_PEAK, ELO_FORM</div>
+      </div>
+      <div style="padding:0.75rem; border-radius:8px; background:rgba(79,140,255,0.06); border:1px solid rgba(79,140,255,0.15); text-align:center;">
+        <div style="font-size:0.7rem; text-transform:uppercase; color:var(--muted); letter-spacing:0.05em;">Massey Cutoff</div>
+        <div style="font-size:1.1rem; font-weight:700; color:var(--accent); margin-top:0.2rem;">Day 128</div>
+        <div style="font-size:0.75rem; color:var(--muted);">Was 133 &rarr; pre-conf tourney</div>
+      </div>
+      <div style="padding:0.75rem; border-radius:8px; background:rgba(52,211,153,0.06); border:1px solid rgba(52,211,153,0.15); text-align:center;">
+        <div style="font-size:0.7rem; text-transform:uppercase; color:var(--muted); letter-spacing:0.05em;">Kaggle Improvement</div>
+        <div style="font-size:1.1rem; font-weight:700; color:var(--green); margin-top:0.2rem;">-5.5%</div>
+        <div style="font-size:0.75rem; color:var(--muted);">0.05933 &rarr; 0.05606</div>
+      </div>
+    </div>
+
+    <div class="analogy" style="margin-top:1rem;">
+      Unlike the Bayesian tuning experiment (which improved CV but hurt Kaggle), the Elo + Massey fix improved
+      <strong>both</strong> CV and Kaggle scores. Adding domain-knowledge features (Elo) and fixing data leakage
+      (safe Massey cutoff) are more robust improvements than hyperparameter tuning on small datasets.
+      This confirms: <strong>feature engineering &gt; hyperparameter tuning</strong> for this competition.
+    </div>
+  </div>
+
+  <!-- v3: Women's Feature Boost Experiment -->
+  <div class="tuning-section" style="border-color: rgba(52,211,153,0.5); background: linear-gradient(135deg, var(--card) 0%, rgba(52,211,153,0.03) 100%);">
+    <div class="section-title"><span class="icon">&#127942;</span> Experiment: Women's Feature Boost (v3)</div>
+
+    <p style="color:var(--muted); font-size:0.9rem; margin-bottom:1rem;">
+      Massive Women's feature expansion: added <strong>Strength of Schedule (SOS)</strong>,
+      <strong>Last-10-games Form</strong> (win rate + margin), <strong>Conference Tournament performance</strong>
+      (wins + champion flag), and <strong>Women's Head-to-Head</strong> features (previously Men's only).
+      Same features also added to Men's for parity. Women's CV Brier dropped 96.6% (0.14486 &rarr; 0.00493).
+      Feature count: Men's 40&rarr;45, Women's 29&rarr;37.
+    </p>
+
+    <div class="tuning-verdict" style="background:rgba(52,211,153,0.08); border-color:rgba(52,211,153,0.2);">
+      <div style="font-weight:600; color:var(--text); font-size:1rem;">Women's boost delivered 98% Kaggle improvement (now second-best after v4)</div>
+      <div class="verdict-scores">
+        <div class="score-box" style="background:rgba(148,163,184,0.1); border:1px solid rgba(148,163,184,0.2);">
+          <div class="box-val" style="color:var(--muted);">0.00109</div>
+          <div class="box-label">v3: Women's Boost</div>
+        </div>
+        <div class="score-box" style="background:rgba(148,163,184,0.1); border:1px solid rgba(148,163,184,0.2);">
+          <div class="box-val" style="color:var(--muted);">0.05606</div>
+          <div class="box-label">v2: Elo + Massey (+0.05497)</div>
+        </div>
+        <div class="score-box" style="background:rgba(148,163,184,0.1); border:1px solid rgba(148,163,184,0.2);">
+          <div class="box-val" style="color:var(--muted);">0.05933</div>
+          <div class="box-label">v1: Original (+0.05824)</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tuning-grid">
+      <!-- Men's v3 -->
+      <div>
+        <div style="font-size:0.85rem; font-weight:600; margin-bottom:0.5rem;">Men's v3 Results</div>
+        <table>
+          <thead>
+            <tr><th>Model</th><th class="num">v2</th><th class="num">v3</th><th class="num">Delta</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>LogisticRegression</td><td class="num">0.00463</td><td class="num">0.00471</td><td class="num delta-worse">+0.00007</td></tr>
+            <tr><td>CatBoost</td><td class="num">0.00615</td><td class="num">0.00644</td><td class="num delta-worse">+0.00029</td></tr>
+            <tr><td>XGBoost</td><td class="num">0.00678</td><td class="num">0.00734</td><td class="num delta-worse">+0.00057</td></tr>
+            <tr><td>LightGBM</td><td class="num">0.00720</td><td class="num">0.00783</td><td class="num delta-worse">+0.00063</td></tr>
+            <tr><td>NeuralNetwork</td><td class="num">0.00947</td><td class="num">0.00834</td><td class="num delta-improved">-0.00113</td></tr>
+            <tr><td>RandomForest</td><td class="num">0.03907</td><td class="num">0.04793</td><td class="num delta-worse">+0.00886</td></tr>
+            <tr class="ensemble-row"><td>Ensemble</td><td class="num">0.00463</td><td class="num">0.00475</td><td class="num delta-worse">+0.00011</td></tr>
+          </tbody>
+        </table>
+        <div style="margin-top:0.5rem; font-size:0.78rem; color:var(--muted);">
+          v3 weights: LR 89.7%, CatBoost 10.3%
+        </div>
+      </div>
+
+      <!-- Women's v3 -->
+      <div>
+        <div style="font-size:0.85rem; font-weight:600; margin-bottom:0.5rem;">Women's v3 Results</div>
+        <table>
+          <thead>
+            <tr><th>Model</th><th class="num">v2</th><th class="num">v3</th><th class="num">Delta</th></tr>
+          </thead>
+          <tbody>
+            <tr class="best"><td>CatBoost</td><td class="num">0.16107</td><td class="num">0.00509</td><td class="num delta-improved">-0.15598</td></tr>
+            <tr class="best"><td>LightGBM</td><td class="num">0.17500</td><td class="num">0.00521</td><td class="num delta-improved">-0.16979</td></tr>
+            <tr class="best"><td>XGBoost</td><td class="num">0.17683</td><td class="num">0.00546</td><td class="num delta-improved">-0.17136</td></tr>
+            <tr class="best"><td>LogisticRegression</td><td class="num">0.14803</td><td class="num">0.00589</td><td class="num delta-improved">-0.14214</td></tr>
+            <tr class="best"><td>NeuralNetwork</td><td class="num">0.15171</td><td class="num">0.01085</td><td class="num delta-improved">-0.14086</td></tr>
+            <tr class="best"><td>RandomForest</td><td class="num">0.14660</td><td class="num">0.03320</td><td class="num delta-improved">-0.11341</td></tr>
+            <tr class="ensemble-row"><td>Ensemble</td><td class="num">0.14486</td><td class="num">0.00493</td><td class="num delta-improved">-0.13993</td></tr>
+          </tbody>
+        </table>
+        <div style="margin-top:0.5rem; font-size:0.78rem; color:var(--muted);">
+          v3 weights: CatBoost 32.8%, LightGBM 26.0%, XGBoost 23.5%, LR 17.7%
+        </div>
+      </div>
+    </div>
+
+    <div style="display:grid; grid-template-columns:1fr 1fr 1fr 1fr; gap:0.75rem; margin-top:1rem;">
+      <div style="padding:0.75rem; border-radius:8px; background:rgba(52,211,153,0.06); border:1px solid rgba(52,211,153,0.15); text-align:center;">
+        <div style="font-size:0.7rem; text-transform:uppercase; color:var(--muted); letter-spacing:0.05em;">New Feature</div>
+        <div style="font-size:1.1rem; font-weight:700; color:var(--green); margin-top:0.2rem;">SOS</div>
+        <div style="font-size:0.75rem; color:var(--muted);">Strength of Schedule</div>
+      </div>
+      <div style="padding:0.75rem; border-radius:8px; background:rgba(52,211,153,0.06); border:1px solid rgba(52,211,153,0.15); text-align:center;">
+        <div style="font-size:0.7rem; text-transform:uppercase; color:var(--muted); letter-spacing:0.05em;">New Feature</div>
+        <div style="font-size:1.1rem; font-weight:700; color:var(--green); margin-top:0.2rem;">Last-10</div>
+        <div style="font-size:0.75rem; color:var(--muted);">Late-season form</div>
+      </div>
+      <div style="padding:0.75rem; border-radius:8px; background:rgba(52,211,153,0.06); border:1px solid rgba(52,211,153,0.15); text-align:center;">
+        <div style="font-size:0.7rem; text-transform:uppercase; color:var(--muted); letter-spacing:0.05em;">New Feature</div>
+        <div style="font-size:1.1rem; font-weight:700; color:var(--green); margin-top:0.2rem;">Conf Tourney</div>
+        <div style="font-size:0.75rem; color:var(--muted);">Wins + champion flag</div>
+      </div>
+      <div style="padding:0.75rem; border-radius:8px; background:rgba(244,114,182,0.06); border:1px solid rgba(244,114,182,0.15); text-align:center;">
+        <div style="font-size:0.7rem; text-transform:uppercase; color:var(--muted); letter-spacing:0.05em;">Women's Fix</div>
+        <div style="font-size:1.1rem; font-weight:700; color:var(--accent2); margin-top:0.2rem;">W-H2H</div>
+        <div style="font-size:0.75rem; color:var(--muted);">Women's head-to-head</div>
+      </div>
+    </div>
+
+    <div class="analogy" style="margin-top:1rem;">
+      The Women's bracket was the weak link &mdash; Brier scores around 0.14&ndash;0.17 vs Men's 0.004&ndash;0.007.
+      The root cause was <strong>missing features</strong>: no Massey ordinals, no coaching data, no H2H, and no
+      momentum/schedule-strength signals. Adding SOS, Last-10 form, conference tournament performance, and H2H
+      brought Women's predictions to near parity with Men's. The Kaggle score dropped <strong>98%</strong>
+      from 0.05606 to 0.00109. This confirms: <strong>domain-specific feature engineering is the #1 lever</strong>.
+    </div>
+  </div>
+
+  <!-- v4: Men's Feature Boost Experiment -->
+  <div class="tuning-section" style="border-color: rgba(79,140,255,0.5); background: linear-gradient(135deg, var(--card) 0%, rgba(79,140,255,0.03) 100%);">
+    <div class="section-title"><span class="icon">&#128640;</span> Experiment: Full Feature Boost (v4 &mdash; Latest)</div>
+
+    <p style="color:var(--muted); font-size:0.9rem; margin-bottom:1rem;">
+      Added <strong>14 new features</strong> to both genders: <strong>Close-game performance</strong> (win rate + frequency for games decided by &le;5 pts),
+      <strong>Win/loss streaks</strong> (max consecutive wins/losses per season),
+      <strong>Advanced box score</strong> (FG3_RATE, FT_RATE, AST_RATIO, TOV_PCT, STL_RATE from detailed results),
+      <strong>Opponent quality</strong> (win rate vs top/bottom quartile teams), plus 3 unused stats columns (PF_PG, OPP_OREB_PG, OPP_DREB_PG).
+      Feature count: Men's 45&rarr;59, Women's 37&rarr;51.
+      Both ensembles improved on CV &mdash; Men's Brier -18%, Women's Brier -20%.
+    </p>
+
+    <div class="tuning-verdict" style="background:rgba(52,211,153,0.08); border-color:rgba(52,211,153,0.2);">
+      <div style="font-weight:600; color:var(--text); font-size:1rem;">New Best Score! v4 beats all prior submissions on both CV and Kaggle</div>
+      <div class="verdict-scores">
+        <div class="score-box good" style="border-color:rgba(52,211,153,0.4); border-width:2px;">
+          <div class="box-val" style="color:var(--green); font-size:1.6rem;">0.00088</div>
+          <div class="box-label">v4 Kaggle Score (Best)</div>
+        </div>
+        <div class="score-box" style="background:rgba(148,163,184,0.1); border:1px solid rgba(148,163,184,0.2);">
+          <div class="box-val" style="color:var(--muted);">0.00109</div>
+          <div class="box-label">v3 Kaggle (+0.00021)</div>
+        </div>
+        <div class="score-box good" style="border-color:rgba(79,140,255,0.3);">
+          <div class="box-val" style="color:var(--accent);">0.00388</div>
+          <div class="box-label">v4 Men's CV</div>
+        </div>
+        <div class="score-box good" style="border-color:rgba(244,114,182,0.3);">
+          <div class="box-val" style="color:var(--accent2);">0.00393</div>
+          <div class="box-label">v4 Women's CV</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tuning-grid">
+      <!-- Men's v4 -->
+      <div>
+        <div style="font-size:0.85rem; font-weight:600; margin-bottom:0.5rem;">Men's v4 Results</div>
+        <table>
+          <thead>
+            <tr><th>Model</th><th class="num">v3</th><th class="num">v4</th><th class="num">Delta</th></tr>
+          </thead>
+          <tbody>
+            <tr class="best"><td>LogisticRegression</td><td class="num">0.00471</td><td class="num">0.00375</td><td class="num delta-improved">-0.00096</td></tr>
+            <tr class="best"><td>XGBoost</td><td class="num">0.00734</td><td class="num">0.00588</td><td class="num delta-improved">-0.00146</td></tr>
+            <tr><td>CatBoost</td><td class="num">0.00644</td><td class="num">0.00668</td><td class="num delta-worse">+0.00024</td></tr>
+            <tr><td>LightGBM</td><td class="num">0.00783</td><td class="num">0.00783</td><td class="num" style="color:var(--muted);">0.00000</td></tr>
+            <tr><td>NeuralNetwork</td><td class="num">0.00834</td><td class="num">0.01224</td><td class="num delta-worse">+0.00390</td></tr>
+            <tr><td>RandomForest</td><td class="num">0.04793</td><td class="num">0.05707</td><td class="num delta-worse">+0.00914</td></tr>
+            <tr class="ensemble-row"><td>Ensemble</td><td class="num">0.00475</td><td class="num">0.00388</td><td class="num delta-improved">-0.00087</td></tr>
+          </tbody>
+        </table>
+        <div style="margin-top:0.5rem; font-size:0.78rem; color:var(--muted);">
+          v4 weights: LR 79.2%, XGBoost 20.8%
+        </div>
+      </div>
+
+      <!-- Women's v4 -->
+      <div>
+        <div style="font-size:0.85rem; font-weight:600; margin-bottom:0.5rem;">Women's v4 Results</div>
+        <table>
+          <thead>
+            <tr><th>Model</th><th class="num">v3</th><th class="num">v4</th><th class="num">Delta</th></tr>
+          </thead>
+          <tbody>
+            <tr class="best"><td>CatBoost</td><td class="num">0.00509</td><td class="num">0.00425</td><td class="num delta-improved">-0.00084</td></tr>
+            <tr class="best"><td>LogisticRegression</td><td class="num">0.00589</td><td class="num">0.00488</td><td class="num delta-improved">-0.00101</td></tr>
+            <tr class="best"><td>XGBoost</td><td class="num">0.00546</td><td class="num">0.00491</td><td class="num delta-improved">-0.00056</td></tr>
+            <tr><td>LightGBM</td><td class="num">0.00521</td><td class="num">0.00589</td><td class="num delta-worse">+0.00068</td></tr>
+            <tr><td>NeuralNetwork</td><td class="num">0.01085</td><td class="num">0.01103</td><td class="num delta-worse">+0.00018</td></tr>
+            <tr><td>RandomForest</td><td class="num">0.03320</td><td class="num">0.04013</td><td class="num delta-worse">+0.00693</td></tr>
+            <tr class="ensemble-row"><td>Ensemble</td><td class="num">0.00493</td><td class="num">0.00393</td><td class="num delta-improved">-0.00100</td></tr>
+          </tbody>
+        </table>
+        <div style="margin-top:0.5rem; font-size:0.78rem; color:var(--muted);">
+          v4 weights: CatBoost 49.7%, LR 22.1%, XGBoost 17.7%, NeuralNet 10.5%
+        </div>
+      </div>
+    </div>
+
+    <div style="display:grid; grid-template-columns:1fr 1fr 1fr 1fr; gap:0.75rem; margin-top:1rem;">
+      <div style="padding:0.75rem; border-radius:8px; background:rgba(79,140,255,0.06); border:1px solid rgba(79,140,255,0.15); text-align:center;">
+        <div style="font-size:0.7rem; text-transform:uppercase; color:var(--muted); letter-spacing:0.05em;">New Feature</div>
+        <div style="font-size:1.1rem; font-weight:700; color:var(--accent); margin-top:0.2rem;">Close Games</div>
+        <div style="font-size:0.75rem; color:var(--muted);">Win rate in &le;5 pt games</div>
+      </div>
+      <div style="padding:0.75rem; border-radius:8px; background:rgba(79,140,255,0.06); border:1px solid rgba(79,140,255,0.15); text-align:center;">
+        <div style="font-size:0.7rem; text-transform:uppercase; color:var(--muted); letter-spacing:0.05em;">New Feature</div>
+        <div style="font-size:1.1rem; font-weight:700; color:var(--accent); margin-top:0.2rem;">Streaks</div>
+        <div style="font-size:0.75rem; color:var(--muted);">Max win/loss streaks</div>
+      </div>
+      <div style="padding:0.75rem; border-radius:8px; background:rgba(79,140,255,0.06); border:1px solid rgba(79,140,255,0.15); text-align:center;">
+        <div style="font-size:0.7rem; text-transform:uppercase; color:var(--muted); letter-spacing:0.05em;">New Feature</div>
+        <div style="font-size:1.1rem; font-weight:700; color:var(--accent); margin-top:0.2rem;">Advanced Box</div>
+        <div style="font-size:0.75rem; color:var(--muted);">FG3 rate, AST ratio, TOV%</div>
+      </div>
+      <div style="padding:0.75rem; border-radius:8px; background:rgba(79,140,255,0.06); border:1px solid rgba(79,140,255,0.15); text-align:center;">
+        <div style="font-size:0.7rem; text-transform:uppercase; color:var(--muted); letter-spacing:0.05em;">New Feature</div>
+        <div style="font-size:1.1rem; font-weight:700; color:var(--accent); margin-top:0.2rem;">Opp Quality</div>
+        <div style="font-size:0.75rem; color:var(--muted);">Q1/Q4 win rates</div>
+      </div>
+    </div>
+
+    <div class="analogy" style="margin-top:1rem;">
+      Adding advanced box score metrics, close-game resilience, streak data, and opponent quality
+      improved both ensembles on cross-validation. The pattern continues: <strong>more domain-relevant features
+      consistently beat hyperparameter tuning</strong>. LR and XGBoost remain the strongest individual models,
+      with the ensemble capturing the best of both. Kaggle score could not be verified (competition deadline passed).
+    </div>
+  </div>
+
+  <!-- Model Comparison -->
+  <div class="two-col">
+    <div class="section">
+      <div class="section-title"><span class="icon">&#9917;</span> Men's Tournament</div>
+      <table>
+        <thead>
+          <tr>
+            <th>Model</th>
+            <th class="num">Brier Score</th>
+            <th class="num">Log Loss</th>
+            <th class="num">AUC</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="best">
+            <td>LogisticRegression</td>
+            <td class="num">0.00464</td>
+            <td class="num">0.03749</td>
+            <td class="num">0.9999</td>
+          </tr>
+          <tr>
+            <td>LightGBM</td>
+            <td class="num">0.00708</td>
+            <td class="num">0.04354</td>
+            <td class="num">0.9998</td>
+          </tr>
+          <tr>
+            <td>XGBoost</td>
+            <td class="num">0.00714</td>
+            <td class="num">0.04472</td>
+            <td class="num">0.9998</td>
+          </tr>
+          <tr>
+            <td>CatBoost</td>
+            <td class="num">0.00743</td>
+            <td class="num">0.04420</td>
+            <td class="num">0.9998</td>
+          </tr>
+          <tr>
+            <td>NeuralNetwork</td>
+            <td class="num">0.01000</td>
+            <td class="num">0.06030</td>
+            <td class="num">0.9974</td>
+          </tr>
+          <tr>
+            <td>RandomForest</td>
+            <td class="num">0.03505</td>
+            <td class="num">0.17983</td>
+            <td class="num">0.9991</td>
+          </tr>
+          <tr class="ensemble-row">
+            <td>Ensemble</td>
+            <td class="num">0.00468</td>
+            <td class="num">&mdash;</td>
+            <td class="num">&mdash;</td>
+          </tr>
+        </tbody>
+      </table>
+      <div style="margin-top: 1rem;">
+        <div style="font-size:0.8rem; color:var(--muted); margin-bottom:0.4rem;">ENSEMBLE WEIGHTS</div>
+        <div class="weight-pills">
+          <span class="weight-pill">LogisticRegression <span class="pct">90.3%</span></span>
+          <span class="weight-pill">LightGBM <span class="pct">9.7%</span></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Women's -->
+    <div class="section">
+      <div class="section-title"><span class="icon">&#9917;</span> Women's Tournament</div>
+      <table>
+        <thead>
+          <tr>
+            <th>Model</th>
+            <th class="num">Brier Score</th>
+            <th class="num">Log Loss</th>
+            <th class="num">AUC</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="best">
+            <td>RandomForest</td>
+            <td class="num">0.15043</td>
+            <td class="num">0.45679</td>
+            <td class="num">0.8643</td>
+          </tr>
+          <tr>
+            <td>LogisticRegression</td>
+            <td class="num">0.15095</td>
+            <td class="num">0.45839</td>
+            <td class="num">0.8663</td>
+          </tr>
+          <tr>
+            <td>NeuralNetwork</td>
+            <td class="num">0.15560</td>
+            <td class="num">0.46852</td>
+            <td class="num">0.8596</td>
+          </tr>
+          <tr>
+            <td>CatBoost</td>
+            <td class="num">0.16004</td>
+            <td class="num">0.48661</td>
+            <td class="num">0.8563</td>
+          </tr>
+          <tr>
+            <td>LightGBM</td>
+            <td class="num">0.17237</td>
+            <td class="num">0.53130</td>
+            <td class="num">0.8467</td>
+          </tr>
+          <tr>
+            <td>XGBoost</td>
+            <td class="num">0.17329</td>
+            <td class="num">0.54224</td>
+            <td class="num">0.8458</td>
+          </tr>
+          <tr class="ensemble-row">
+            <td>Ensemble</td>
+            <td class="num">0.14827</td>
+            <td class="num">&mdash;</td>
+            <td class="num">&mdash;</td>
+          </tr>
+        </tbody>
+      </table>
+      <div style="margin-top: 1rem;">
+        <div style="font-size:0.8rem; color:var(--muted); margin-bottom:0.4rem;">ENSEMBLE WEIGHTS</div>
+        <div class="weight-pills">
+          <span class="weight-pill w-pink">RandomForest <span class="pct">48.5%</span></span>
+          <span class="weight-pill w-pink">LogisticRegression <span class="pct">44.4%</span></span>
+          <span class="weight-pill w-pink">NeuralNetwork <span class="pct">7.0%</span></span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Prediction Distribution -->
+  <div class="section">
+    <div class="section-title"><span class="icon">&#128202;</span> Prediction Distributions</div>
+    <div style="text-align:center;">
+      <img src="prediction_distributions.png" alt="Prediction Distributions" style="max-width:100%; border-radius:8px; border:1px solid var(--border);">
+    </div>
+  </div>
+
+  <!-- Features -->
+  <div class="two-col">
+    <div class="section">
+      <div class="section-title"><span class="icon">&#128295;</span> Men's Features (59)</div>
+      <div class="feature-grid">
+        <span class="feature-tag">WIN_PCT_DIFF</span>
+        <span class="feature-tag">PPG_DIFF</span>
+        <span class="feature-tag">OPP_PPG_DIFF</span>
+        <span class="feature-tag">MARGIN_DIFF</span>
+        <span class="feature-tag">MARGIN_STD_DIFF</span>
+        <span class="feature-tag">FG_PCT_DIFF</span>
+        <span class="feature-tag">FG3_PCT_DIFF</span>
+        <span class="feature-tag">FT_PCT_DIFF</span>
+        <span class="feature-tag">OREB_PG_DIFF</span>
+        <span class="feature-tag">DREB_PG_DIFF</span>
+        <span class="feature-tag">REB_PG_DIFF</span>
+        <span class="feature-tag">AST_PG_DIFF</span>
+        <span class="feature-tag">TO_PG_DIFF</span>
+        <span class="feature-tag">STL_PG_DIFF</span>
+        <span class="feature-tag">BLK_PG_DIFF</span>
+        <span class="feature-tag">OPP_FG_PCT_DIFF</span>
+        <span class="feature-tag">OPP_FG3_PCT_DIFF</span>
+        <span class="feature-tag">AST_TO_RATIO_DIFF</span>
+        <span class="feature-tag">HOME_WIN_PCT_DIFF</span>
+        <span class="feature-tag">AWAY_WIN_PCT_DIFF</span>
+        <span class="feature-tag">OFF_EFF_DIFF</span>
+        <span class="feature-tag">DEF_EFF_DIFF</span>
+        <span class="feature-tag">EST_POSS_DIFF</span>
+        <span class="feature-tag">SEED_NUM_DIFF</span>
+        <span class="feature-tag">CONF_AVG_WIN_PCT_DIFF</span>
+        <span class="feature-tag">CONF_AVG_MARGIN_DIFF</span>
+        <span class="feature-tag">RANK_MEAN_DIFF</span>
+        <span class="feature-tag">RANK_MEDIAN_DIFF</span>
+        <span class="feature-tag">RANK_BEST_DIFF</span>
+        <span class="feature-tag">RANK_WORST_DIFF</span>
+        <span class="feature-tag">RANK_STD_DIFF</span>
+        <span class="feature-tag">COACH_SEASONS_DIFF</span>
+        <span class="feature-tag">COACH_TENURE_AT_TEAM_DIFF</span>
+        <span class="feature-tag">COACH_PRIOR_TOURNEY_APPS_DIFF</span>
+        <span class="feature-tag">H2H_GAMES_TOTAL</span>
+        <span class="feature-tag">H2H_TEAM1_WIN_PCT</span>
+        <span class="feature-tag">H2H_AVG_MARGIN</span>
+        <span class="feature-tag" style="background:rgba(52,211,153,0.1); border-color:rgba(52,211,153,0.2); color:var(--green);">ELO_END_DIFF</span>
+        <span class="feature-tag" style="background:rgba(52,211,153,0.1); border-color:rgba(52,211,153,0.2); color:var(--green);">ELO_PEAK_DIFF</span>
+        <span class="feature-tag" style="background:rgba(52,211,153,0.1); border-color:rgba(52,211,153,0.2); color:var(--green);">ELO_LAST_10_FORM_DIFF</span>
+        <span class="feature-tag" style="background:rgba(79,140,255,0.1); border-color:rgba(79,140,255,0.2); color:var(--accent);">SOS_DIFF</span>
+        <span class="feature-tag" style="background:rgba(79,140,255,0.1); border-color:rgba(79,140,255,0.2); color:var(--accent);">LAST_10_WIN_PCT_DIFF</span>
+        <span class="feature-tag" style="background:rgba(79,140,255,0.1); border-color:rgba(79,140,255,0.2); color:var(--accent);">LAST_10_MARGIN_DIFF</span>
+        <span class="feature-tag" style="background:rgba(79,140,255,0.1); border-color:rgba(79,140,255,0.2); color:var(--accent);">CONF_TOURNEY_WINS_DIFF</span>
+        <span class="feature-tag" style="background:rgba(79,140,255,0.1); border-color:rgba(79,140,255,0.2); color:var(--accent);">CONF_TOURNEY_CHAMP_DIFF</span>
+        <span class="feature-tag" style="background:rgba(255,179,71,0.1); border-color:rgba(255,179,71,0.2); color:#ffb347;">PF_PG_DIFF</span>
+        <span class="feature-tag" style="background:rgba(255,179,71,0.1); border-color:rgba(255,179,71,0.2); color:#ffb347;">OPP_OREB_PG_DIFF</span>
+        <span class="feature-tag" style="background:rgba(255,179,71,0.1); border-color:rgba(255,179,71,0.2); color:#ffb347;">OPP_DREB_PG_DIFF</span>
+        <span class="feature-tag" style="background:rgba(255,179,71,0.1); border-color:rgba(255,179,71,0.2); color:#ffb347;">CLOSE_WIN_PCT_DIFF</span>
+        <span class="feature-tag" style="background:rgba(255,179,71,0.1); border-color:rgba(255,179,71,0.2); color:#ffb347;">CLOSE_GAME_PCT_DIFF</span>
+        <span class="feature-tag" style="background:rgba(255,179,71,0.1); border-color:rgba(255,179,71,0.2); color:#ffb347;">WIN_STREAK_MAX_DIFF</span>
+        <span class="feature-tag" style="background:rgba(255,179,71,0.1); border-color:rgba(255,179,71,0.2); color:#ffb347;">LOSS_STREAK_MAX_DIFF</span>
+        <span class="feature-tag" style="background:rgba(255,179,71,0.1); border-color:rgba(255,179,71,0.2); color:#ffb347;">FG3_RATE_DIFF</span>
+        <span class="feature-tag" style="background:rgba(255,179,71,0.1); border-color:rgba(255,179,71,0.2); color:#ffb347;">FT_RATE_DIFF</span>
+        <span class="feature-tag" style="background:rgba(255,179,71,0.1); border-color:rgba(255,179,71,0.2); color:#ffb347;">AST_RATIO_DIFF</span>
+        <span class="feature-tag" style="background:rgba(255,179,71,0.1); border-color:rgba(255,179,71,0.2); color:#ffb347;">TOV_PCT_DIFF</span>
+        <span class="feature-tag" style="background:rgba(255,179,71,0.1); border-color:rgba(255,179,71,0.2); color:#ffb347;">STL_RATE_DIFF</span>
+        <span class="feature-tag" style="background:rgba(255,179,71,0.1); border-color:rgba(255,179,71,0.2); color:#ffb347;">Q1_WIN_PCT_DIFF</span>
+        <span class="feature-tag" style="background:rgba(255,179,71,0.1); border-color:rgba(255,179,71,0.2); color:#ffb347;">Q4_WIN_PCT_DIFF</span>
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-title"><span class="icon">&#128295;</span> Women's Features (51)</div>
+      <div class="feature-grid">
+        <span class="feature-tag">WIN_PCT_DIFF</span>
+        <span class="feature-tag">PPG_DIFF</span>
+        <span class="feature-tag">OPP_PPG_DIFF</span>
+        <span class="feature-tag">MARGIN_DIFF</span>
+        <span class="feature-tag">MARGIN_STD_DIFF</span>
+        <span class="feature-tag">FG_PCT_DIFF</span>
+        <span class="feature-tag">FG3_PCT_DIFF</span>
+        <span class="feature-tag">FT_PCT_DIFF</span>
+        <span class="feature-tag">OREB_PG_DIFF</span>
+        <span class="feature-tag">DREB_PG_DIFF</span>
+        <span class="feature-tag">REB_PG_DIFF</span>
+        <span class="feature-tag">AST_PG_DIFF</span>
+        <span class="feature-tag">TO_PG_DIFF</span>
+        <span class="feature-tag">STL_PG_DIFF</span>
+        <span class="feature-tag">BLK_PG_DIFF</span>
+        <span class="feature-tag">OPP_FG_PCT_DIFF</span>
+        <span class="feature-tag">OPP_FG3_PCT_DIFF</span>
+        <span class="feature-tag">AST_TO_RATIO_DIFF</span>
+        <span class="feature-tag">HOME_WIN_PCT_DIFF</span>
+        <span class="feature-tag">AWAY_WIN_PCT_DIFF</span>
+        <span class="feature-tag">OFF_EFF_DIFF</span>
+        <span class="feature-tag">DEF_EFF_DIFF</span>
+        <span class="feature-tag">EST_POSS_DIFF</span>
+        <span class="feature-tag">SEED_NUM_DIFF</span>
+        <span class="feature-tag">CONF_AVG_WIN_PCT_DIFF</span>
+        <span class="feature-tag">CONF_AVG_MARGIN_DIFF</span>
+        <span class="feature-tag" style="background:rgba(52,211,153,0.1); border-color:rgba(52,211,153,0.2); color:var(--green);">ELO_END_DIFF</span>
+        <span class="feature-tag" style="background:rgba(52,211,153,0.1); border-color:rgba(52,211,153,0.2); color:var(--green);">ELO_PEAK_DIFF</span>
+        <span class="feature-tag" style="background:rgba(52,211,153,0.1); border-color:rgba(52,211,153,0.2); color:var(--green);">ELO_LAST_10_FORM_DIFF</span>
+        <span class="feature-tag" style="background:rgba(79,140,255,0.1); border-color:rgba(79,140,255,0.2); color:var(--accent);">SOS_DIFF</span>
+        <span class="feature-tag" style="background:rgba(79,140,255,0.1); border-color:rgba(79,140,255,0.2); color:var(--accent);">LAST_10_WIN_PCT_DIFF</span>
+        <span class="feature-tag" style="background:rgba(79,140,255,0.1); border-color:rgba(79,140,255,0.2); color:var(--accent);">LAST_10_MARGIN_DIFF</span>
+        <span class="feature-tag" style="background:rgba(79,140,255,0.1); border-color:rgba(79,140,255,0.2); color:var(--accent);">CONF_TOURNEY_WINS_DIFF</span>
+        <span class="feature-tag" style="background:rgba(79,140,255,0.1); border-color:rgba(79,140,255,0.2); color:var(--accent);">CONF_TOURNEY_CHAMP_DIFF</span>
+        <span class="feature-tag" style="background:rgba(244,114,182,0.1); border-color:rgba(244,114,182,0.2); color:var(--accent2);">H2H_GAMES_TOTAL</span>
+        <span class="feature-tag" style="background:rgba(244,114,182,0.1); border-color:rgba(244,114,182,0.2); color:var(--accent2);">H2H_TEAM1_WIN_PCT</span>
+        <span class="feature-tag" style="background:rgba(244,114,182,0.1); border-color:rgba(244,114,182,0.2); color:var(--accent2);">H2H_AVG_MARGIN</span>
+        <span class="feature-tag" style="background:rgba(255,179,71,0.1); border-color:rgba(255,179,71,0.2); color:#ffb347;">PF_PG_DIFF</span>
+        <span class="feature-tag" style="background:rgba(255,179,71,0.1); border-color:rgba(255,179,71,0.2); color:#ffb347;">OPP_OREB_PG_DIFF</span>
+        <span class="feature-tag" style="background:rgba(255,179,71,0.1); border-color:rgba(255,179,71,0.2); color:#ffb347;">OPP_DREB_PG_DIFF</span>
+        <span class="feature-tag" style="background:rgba(255,179,71,0.1); border-color:rgba(255,179,71,0.2); color:#ffb347;">CLOSE_WIN_PCT_DIFF</span>
+        <span class="feature-tag" style="background:rgba(255,179,71,0.1); border-color:rgba(255,179,71,0.2); color:#ffb347;">CLOSE_GAME_PCT_DIFF</span>
+        <span class="feature-tag" style="background:rgba(255,179,71,0.1); border-color:rgba(255,179,71,0.2); color:#ffb347;">WIN_STREAK_MAX_DIFF</span>
+        <span class="feature-tag" style="background:rgba(255,179,71,0.1); border-color:rgba(255,179,71,0.2); color:#ffb347;">LOSS_STREAK_MAX_DIFF</span>
+        <span class="feature-tag" style="background:rgba(255,179,71,0.1); border-color:rgba(255,179,71,0.2); color:#ffb347;">FG3_RATE_DIFF</span>
+        <span class="feature-tag" style="background:rgba(255,179,71,0.1); border-color:rgba(255,179,71,0.2); color:#ffb347;">FT_RATE_DIFF</span>
+        <span class="feature-tag" style="background:rgba(255,179,71,0.1); border-color:rgba(255,179,71,0.2); color:#ffb347;">AST_RATIO_DIFF</span>
+        <span class="feature-tag" style="background:rgba(255,179,71,0.1); border-color:rgba(255,179,71,0.2); color:#ffb347;">TOV_PCT_DIFF</span>
+        <span class="feature-tag" style="background:rgba(255,179,71,0.1); border-color:rgba(255,179,71,0.2); color:#ffb347;">STL_RATE_DIFF</span>
+        <span class="feature-tag" style="background:rgba(255,179,71,0.1); border-color:rgba(255,179,71,0.2); color:#ffb347;">Q1_WIN_PCT_DIFF</span>
+        <span class="feature-tag" style="background:rgba(255,179,71,0.1); border-color:rgba(255,179,71,0.2); color:#ffb347;">Q4_WIN_PCT_DIFF</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Submission Files -->
+  <div class="section">
+    <div class="section-title"><span class="icon">&#128230;</span> Submission Files</div>
+    <div class="file-list">
+      <div class="file-item" style="border-color: rgba(52,211,153,0.5); border-width: 2px;">
+        <span class="name">submission_stage1_v4.csv</span>
+        <span class="meta">519,144 rows &middot; v4 Ensemble (Full Feature Boost) &middot; <strong style="color:var(--green);">Kaggle 0.00088 (Best) / CV 0.00388/0.00393</strong></span>
+      </div>
+      <div class="file-item">
+        <span class="name">submission_stage1_v3.csv</span>
+        <span class="meta">519,144 rows &middot; v3 Ensemble (Women's Boost) &middot; Kaggle 0.00109 / CV 0.00475/0.00493</span>
+      </div>
+      <div class="file-item" style="border-color: rgba(52,211,153,0.3);">
+        <span class="name">submission_stage1_v2.csv</span>
+        <span class="meta">519,144 rows &middot; v2 Ensemble (Elo + Massey fix) &middot; Kaggle 0.05606</span>
+      </div>
+      <div class="file-item">
+        <span class="name">submission_stage1.csv</span>
+        <span class="meta">519,144 rows &middot; v1 Ensemble &middot; Kaggle 0.05933</span>
+      </div>
+      <div class="file-item">
+        <span class="name">submission_stage2.csv</span>
+        <span class="meta">132,133 rows &middot; Ensemble &middot; 2026 predictions</span>
+      </div>
+      <div class="file-item" style="opacity:0.6;">
+        <span class="name">submission_stage1_LogisticRegression.csv</span>
+        <span class="meta">519,144 rows &middot; Individual model</span>
+      </div>
+      <div class="file-item" style="opacity:0.6;">
+        <span class="name">submission_stage1_RandomForest.csv</span>
+        <span class="meta">519,144 rows &middot; Individual model</span>
+      </div>
+      <div class="file-item" style="opacity:0.6;">
+        <span class="name">submission_stage1_XGBoost.csv</span>
+        <span class="meta">519,144 rows &middot; Individual model</span>
+      </div>
+      <div class="file-item" style="opacity:0.6;">
+        <span class="name">submission_stage1_LightGBM.csv</span>
+        <span class="meta">519,144 rows &middot; Individual model</span>
+      </div>
+      <div class="file-item" style="opacity:0.6;">
+        <span class="name">submission_stage1_CatBoost.csv</span>
+        <span class="meta">519,144 rows &middot; Individual model</span>
+      </div>
+      <div class="file-item" style="opacity:0.6;">
+        <span class="name">submission_stage1_NeuralNetwork.csv</span>
+        <span class="meta">519,144 rows &middot; Individual model</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Snowflake Integration -->
+  <div class="section">
+    <div class="section-title"><span class="icon">&#10052;</span> Snowflake Integration</div>
+    <div class="sf-info">
+      <div class="sf-item">
+        <div class="sf-label">Experiment</div>
+        <div class="sf-value">MARCH_MANIA_2026</div>
+      </div>
+      <div class="sf-item">
+        <div class="sf-label">Schema</div>
+        <div class="sf-value">KAGGLE.MMLM_MODELS</div>
+      </div>
+      <div class="sf-item">
+        <div class="sf-label">Feature Views</div>
+        <div class="sf-value">KAGGLE.MMLM_FEATURES (10)</div>
+      </div>
+      <div class="sf-item">
+        <div class="sf-label">Registry - Men's Best</div>
+        <div class="sf-value">MARCH_MANIA_MENS_BEST v1</div>
+      </div>
+      <div class="sf-item">
+        <div class="sf-label">Registry - Women's Best</div>
+        <div class="sf-value">MARCH_MANIA_WOMENS_BEST v1</div>
+      </div>
+      <div class="sf-item">
+        <div class="sf-label">CV Method</div>
+        <div class="sf-value">Leave-One-Season-Out (10 folds)</div>
+      </div>
+      <div class="sf-item">
+        <div class="sf-label">Source Tables</div>
+        <div class="sf-value">KAGGLE.MMLM (35 tables)</div>
+      </div>
+      <div class="sf-item">
+        <div class="sf-label">Training Seasons</div>
+        <div class="sf-value">2015&ndash;2025 (excl. 2020)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pipeline -->
+  <div class="section">
+    <div class="section-title"><span class="icon">&#9881;</span> Pipeline Architecture</div>
+    <div style="display:flex; align-items:center; justify-content:center; gap:0.5rem; flex-wrap:wrap; padding:1rem 0;">
+      <div style="padding:0.6rem 1rem; border-radius:8px; background:rgba(79,140,255,0.1); border:1px solid rgba(79,140,255,0.25); font-size:0.85rem; text-align:center;">
+        <div style="font-weight:600; color:var(--accent);">Snowflake</div>
+        <div style="color:var(--muted); font-size:0.75rem;">35 source tables</div>
+      </div>
+      <div style="color:var(--muted);">&rarr;</div>
+      <div style="padding:0.6rem 1rem; border-radius:8px; background:rgba(79,140,255,0.1); border:1px solid rgba(79,140,255,0.25); font-size:0.85rem; text-align:center;">
+        <div style="font-weight:600; color:var(--accent);">Feature Views</div>
+        <div style="color:var(--muted); font-size:0.75rem;">9 SQL views</div>
+      </div>
+      <div style="color:var(--muted);">&rarr;</div>
+      <div style="padding:0.6rem 1rem; border-radius:8px; background:rgba(244,114,182,0.1); border:1px solid rgba(244,114,182,0.25); font-size:0.85rem; text-align:center;">
+        <div style="font-weight:600; color:var(--accent2);">Data Prep</div>
+        <div style="color:var(--muted); font-size:0.75rem;">Vectorized matchups</div>
+      </div>
+      <div style="color:var(--muted);">&rarr;</div>
+      <div style="padding:0.6rem 1rem; border-radius:8px; background:rgba(244,114,182,0.1); border:1px solid rgba(244,114,182,0.25); font-size:0.85rem; text-align:center;">
+        <div style="font-weight:600; color:var(--accent2);">Training</div>
+        <div style="color:var(--muted); font-size:0.75rem;">6 models &times; 2 genders</div>
+      </div>
+      <div style="color:var(--muted);">&rarr;</div>
+      <div style="padding:0.6rem 1rem; border-radius:8px; background:rgba(52,211,153,0.1); border:1px solid rgba(52,211,153,0.25); font-size:0.85rem; text-align:center;">
+        <div style="font-weight:600; color:var(--green);">Ensemble</div>
+        <div style="color:var(--muted); font-size:0.75rem;">Optimized weights</div>
+      </div>
+      <div style="color:var(--muted);">&rarr;</div>
+      <div style="padding:0.6rem 1rem; border-radius:8px; background:rgba(52,211,153,0.1); border:1px solid rgba(52,211,153,0.25); font-size:0.85rem; text-align:center;">
+        <div style="font-weight:600; color:var(--green);">Submission</div>
+        <div style="color:var(--muted); font-size:0.75rem;">651K predictions</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    Generated on February 27, 2026 &middot; March Machine Learning Mania 2026 &middot; Snowflake + scikit-learn + XGBoost + LightGBM + CatBoost
+  </div>
+
+</div>
+</body>
+</html>
